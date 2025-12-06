@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ioan 13-14 Test</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #4a4a8a;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        .section h2 {
+            color: #4a4a8a;
+            margin-top: 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .question {
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: #333;
+            line-height: 1.5;
+        }
+        .reference {
+            color: #667eea;
+            font-weight: 600;
+        }
+        .options {
+            margin-left: 10px;
+        }
+        .options label {
+            display: block;
+            padding: 8px 12px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+        .options label:hover {
+            background: #f0f0ff;
+        }
+        .options input[type="radio"],
+        .options input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        .tf-options {
+            display: flex;
+            gap: 20px;
+        }
+        .tf-options label {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 20px;
+            background: #f0f0f0;
+            border-radius: 20px;
+        }
+        .matching-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .matching-left, .matching-right {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .matching-left h4, .matching-right h4 {
+            margin-top: 0;
+            color: #4a4a8a;
+        }
+        .matching-item {
+            padding: 10px;
+            margin: 8px 0;
+            background: #f8f9ff;
+            border-radius: 5px;
+        }
+        .matching-select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .btn {
+            padding: 15px 50px;
+            font-size: 18px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        .btn-check {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-check:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn-reset {
+            background: #e0e0e0;
+            color: #333;
+        }
+        .btn-reset:hover {
+            background: #d0d0d0;
+        }
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+            display: none;
+        }
+        .results h2 {
+            margin-top: 0;
+            font-size: 1.8em;
+        }
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        .score-details {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        .correct {
+            background: #d4edda !important;
+            border-left: 4px solid #28a745;
+        }
+        .incorrect {
+            background: #f8d7da !important;
+            border-left: 4px solid #dc3545;
+        }
+        .correct-answer {
+            color: #28a745;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        .section-score {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin: 10px 5px;
+            display: inline-block;
+        }
+        @media (max-width: 600px) {
+            .matching-section {
+                grid-template-columns: 1fr;
+            }
+            .tf-options {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📖 Ioan 13-14 Test</h1>
+        <p class="subtitle">Test interactiv cu auto-verificare și notare</p>
+
+        <!-- SECTION I: TRUE/FALSE -->
+        <div class="section" id="section1">
+            <h2>I. Adevărat sau Fals (2 puncte fiecare)</h2>
+            
+            <div class="question" data-correct="F" data-points="2">
+                <div class="question-text">1. Înainte de Praznicul Înoirii Templului, Isus știa că I-a sosit ceasul să plece din lumea aceasta la Tatăl. <span class="reference">(13:1)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf1" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf1" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="A" data-points="2">
+                <div class="question-text">2. Isus a zis: „Adevărat, adevărat vă spun, că robul nu este mai mare decât domnul său, nici apostolul mai mare decât cel ce l-a trimis." <span class="reference">(13:16)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf2" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf2" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="F" data-points="2">
+                <div class="question-text">3. Isus s-a mâniat în duhul Lui, a mărturisit și a zis: „Adevărat, adevărat vă spun, că unul din voi mă va vinde." <span class="reference">(13:21)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf3" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf3" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="A" data-points="2">
+                <div class="question-text">4. Isus a zis ucenicilor: „Copilașilor, mai sunt puțin cu voi. Mă veți căuta, și cum am zis Iudeilor că, unde mă duc eu, ei nu pot veni, tot așa vă spun și vouă acum." <span class="reference">(13:33)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf4" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf4" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="F" data-points="2">
+                <div class="question-text">5. Isus i-a zis lui Simon Petru: „Adevărat, adevărat îți spun, când va cânta cocoșul de trei ori, te vei lepăda de Mine de trei ori." <span class="reference">(13:38)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf5" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf5" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="A" data-points="2">
+                <div class="question-text">6. „Cine are poruncile Mele și le păzește, acela Mă iubește; și cine Mă iubește, va fi iubit de Tatăl Meu. Eu îl voi iubi, și Mă voi arăta lui." <span class="reference">(14:21)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf6" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf6" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="A" data-points="2">
+                <div class="question-text">7. Isus știa pe cel ce avea să-L vândă; de aceea a zis: „Nu sunteți toți curați." <span class="reference">(13:11)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf7" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf7" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="A" data-points="2">
+                <div class="question-text">8. Isus a zis ucenicilor: „Deci, dacă Eu, Domnul și Învățătorul vostru, v-am spălat picioarele, și voi sunteți datori să vă spălați picioarele unii altora." <span class="reference">(13:14)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf8" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf8" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="F" data-points="2">
+                <div class="question-text">9. Simon Petru care stătea la masă culcat pe sânul lui Isus, i-a zis: „Doamne, cine este?" <span class="reference">(13:23-25)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf9" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf9" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="F" data-points="2">
+                <div class="question-text">10. Isus a zis: „Dacă Mă iubiți, veți păzi Legea." <span class="reference">(14:15)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf10" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf10" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="F" data-points="2">
+                <div class="question-text">11. Domnul Isus i-a spus lui Petru că va cânta cocoșul de 3 ori înainte ca el să se lepede. <span class="reference">(13:38)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf11" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf11" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="F" data-points="2">
+                <div class="question-text">12. Diavolul pusese în inima lui Iuda Iscarioteanul, fiul lui Alfeu, gândul să-L vândă pe Isus. <span class="reference">(13:2)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf12" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf12" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="F" data-points="2">
+                <div class="question-text">13. Petru a acceptat imediat să fie spălat de Isus, fără nicio ezitare. <span class="reference">(13:6-8)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf13" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf13" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="F" data-points="2">
+                <div class="question-text">14. Isus nu cunoștea pe cel ce avea să-l vândă, de aceea a zis: „Nu sunteți toți curați." <span class="reference">(13:11)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf14" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf14" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="A" data-points="2">
+                <div class="question-text">15. Nu vorbesc despre voi toți; cunosc pe aceia pe care i-am ales. <span class="reference">(13:18)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf15" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf15" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="A" data-points="2">
+                <div class="question-text">16. Isus le-a promis ucenicilor că va lăsa Duhul Sfânt să fie cu ei pentru totdeauna. <span class="reference">(14:16-17)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf16" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf16" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="A" data-points="2">
+                <div class="question-text">17. „Știți unde Mă duc și știți și calea într-acolo." <span class="reference">(14:4)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf17" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf17" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="F" data-points="2">
+                <div class="question-text">18. „Cine M-a văzut pe Mine, n-are trebuință să-L vadă pe Tatăl." <span class="reference">(14:9)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf18" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf18" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="A" data-points="2">
+                <div class="question-text">19. „Și orice veți cere în Numele Meu, voi face, pentru ca Tatăl să fie proslăvit în Fiul." <span class="reference">(14:13)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf19" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf19" value="F"> Fals</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="A" data-points="2">
+                <div class="question-text">20. Isus le-a spus ucenicilor că Duhul Sfânt îi va învăța și le va aduce aminte de tot ce le-a spus El. <span class="reference">(14:26)</span></div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf20" value="A"> Adevărat</label>
+                    <label><input type="radio" name="tf20" value="F"> Fals</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION II: MULTIPLE CHOICE (Single Answer) -->
+        <div class="section" id="section2">
+            <h2>II. Alegeți răspunsul corect (4 puncte fiecare)</h2>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">1. După ce le-a spălat picioarele, Isus Și-a luat hainele, S-a așezat iarăși la masă, și le-a zis: <span class="reference">(13:12)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc1" value="a"> a. Nu sunteți toți curați</label>
+                    <label><input type="radio" name="mc1" value="b"> b. Înțelegeți voi ce v-am făcut Eu?</label>
+                    <label><input type="radio" name="mc1" value="c"> c. Unul dintre voi Mă va vinde</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">2. Isus a zis: „Prin aceasta vor cunoaște toți că sunteți ucenicii Mei, dacă……": <span class="reference">(13:35)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc2" value="a"> a. veți păzi poruncile</label>
+                    <label><input type="radio" name="mc2" value="b"> b. veți avea dragoste unii pentru alții</label>
+                    <label><input type="radio" name="mc2" value="c"> c. va venii Mângâietorul la voi</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">3. „Și eu voi ruga pe Tatăl, și El vă va da un alt Mângăietor, care să rămână cu voi în veac, și anume……": <span class="reference">(14:16-17)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc3" value="a"> a. Duhul înțelepciunii</label>
+                    <label><input type="radio" name="mc3" value="b"> b. Duhul adevărului</label>
+                    <label><input type="radio" name="mc3" value="c"> c. Duhul priceperii</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">4. Vă las pacea, vă dau pacea Mea. Nu v-o dau cum o dă lumea. Să nu vi se ______ inima. <span class="reference">(14:27)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc4" value="a"> a. Tulbure</label>
+                    <label><input type="radio" name="mc4" value="b"> b. Înspăimânte</label>
+                    <label><input type="radio" name="mc4" value="c"> c. Amândouă variante</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">5. Dar trebuie să se împlinească _______, care zice: „Cel ce mănâncă pâine cu Mine a ridicat călcâiul împotriva Mea." <span class="reference">(13:18)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc5" value="a"> a. Profeția</label>
+                    <label><input type="radio" name="mc5" value="b"> b. Scriptura</label>
+                    <label><input type="radio" name="mc5" value="c"> c. Legea</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">6. Referitor la spălarea picioarelor, Isus le-a dat ucenicilor: <span class="reference">(13:15)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc6" value="a"> a. O pildă</label>
+                    <label><input type="radio" name="mc6" value="b"> b. O poruncă</label>
+                    <label><input type="radio" name="mc6" value="c"> c. Ambele variante</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="a" data-points="4">
+                <div class="question-text">7. „Voi Mă numiți______, și bine ziceți, căci sunt." <span class="reference">(13:13)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc7" value="a"> a. Învățătorul și Domnul</label>
+                    <label><input type="radio" name="mc7" value="b"> b. Domnul și Mângâietorul</label>
+                    <label><input type="radio" name="mc7" value="c"> c. Mesia și Învățătorul</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">8. Cui a zis Isus: „Ce fac Eu, tu nu pricepi acum, dar vei pricepe după aceea." <span class="reference">(13:6-7)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc8" value="a"> a. Iuda</label>
+                    <label><input type="radio" name="mc8" value="b"> b. Petru</label>
+                    <label><input type="radio" name="mc8" value="c"> c. Filip</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">9. Care din afirmațiile de mai jos, le-a spus Isus lui Filip? <span class="reference">(14:5-9)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc9" value="a"> a. Eu sunt calea, adevărul și viața. Nimeni nu vine la Tatăl decât prin Mine.</label>
+                    <label><input type="radio" name="mc9" value="b"> b. De-atâta vreme sunt cu voi, și nu M-ai cunoscut?</label>
+                    <label><input type="radio" name="mc9" value="c"> c. Ambele variante</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="c" data-points="4">
+                <div class="question-text">10. Iuda, după ce a luat bucățica, a ieșit afară în grabă, era: <span class="reference">(13:30)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc10" value="a"> a. dimineața</label>
+                    <label><input type="radio" name="mc10" value="b"> b. seară</label>
+                    <label><input type="radio" name="mc10" value="c"> c. noapte</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="c" data-points="4">
+                <div class="question-text">11. Domnul Isus a zis că trebuie să se împlinească Scriptura, care zice: „Cel ce mănâncă pâine cu Mine, a ridicat ________ împotriva Mea." <span class="reference">(13:18)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc11" value="a"> a. Mâna</label>
+                    <label><input type="radio" name="mc11" value="b"> b. Cotul</label>
+                    <label><input type="radio" name="mc11" value="c"> c. Călcâiul</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">12. Cum stătea la masă ucenicul pe care-l iubea Isus? <span class="reference">(13:23)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc12" value="a"> a. Cu capul în poala Lui</label>
+                    <label><input type="radio" name="mc12" value="b"> b. Culcat pe sânul Lui</label>
+                    <label><input type="radio" name="mc12" value="c"> c. Cu capul în piept</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="a" data-points="4">
+                <div class="question-text">13. Care dintre ucenici a făcut semn altui ucenic să întrebe cine este acela despre care vorbea Isus? <span class="reference">(13:24)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc13" value="a"> a. Simon Petru</label>
+                    <label><input type="radio" name="mc13" value="b"> b. Ioan</label>
+                    <label><input type="radio" name="mc13" value="c"> c. Iuda Iscarioteanul</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="c" data-points="4">
+                <div class="question-text">14. Când a intrat Satana în Iuda? <span class="reference">(13:27)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc14" value="a"> a. Înainte de cină</label>
+                    <label><input type="radio" name="mc14" value="b"> b. În timpul cinei</label>
+                    <label><input type="radio" name="mc14" value="c"> c. Imediat după cină</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">15. Cum li se adresează Domnul Isus ucenicilor după ce a ieșit Iuda? <span class="reference">(13:33)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc15" value="a"> a. Frații mei</label>
+                    <label><input type="radio" name="mc15" value="b"> b. Copilașilor</label>
+                    <label><input type="radio" name="mc15" value="c"> c. Preaiubiților</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">16. Cui a mai spus Isus că unde se duce El, ei nu pot veni? <span class="reference">(13:33)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc16" value="a"> a. Fariseilor</label>
+                    <label><input type="radio" name="mc16" value="b"> b. Iudeilor</label>
+                    <label><input type="radio" name="mc16" value="c"> c. Norodului</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="c" data-points="4">
+                <div class="question-text">17. Prin ce spune Domnul Isus că vor cunoaște toți că sunt ucenicii Lui? <span class="reference">(13:35)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc17" value="a"> a. Dacă vor vorbi înțelept unii cu alții</label>
+                    <label><input type="radio" name="mc17" value="b"> b. Dacă vor vesti Evanghelia până la marginile pământului</label>
+                    <label><input type="radio" name="mc17" value="c"> c. Dacă vor avea dragoste unii pentru alții</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">18. Cui i-a zis Domnul Isus: „Tu nu poți veni acum după Mine, unde Mă duc eu, dar mai târziu vei veni."? <span class="reference">(13:36)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc18" value="a"> a. Tâlharului de pe cruce</label>
+                    <label><input type="radio" name="mc18" value="b"> b. Simon Petru</label>
+                    <label><input type="radio" name="mc18" value="c"> c. Ioan</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b" data-points="4">
+                <div class="question-text">19. De ce lumea nu poate primi Duhul Sfânt? <span class="reference">(14:17)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc19" value="a"> a. Pentru că a fost dat doar apostolilor</label>
+                    <label><input type="radio" name="mc19" value="b"> b. Pentru că nu-L vede și nu-L cunoaște</label>
+                    <label><input type="radio" name="mc19" value="c"> c. Pentru că nu-L pot înțelege și nu vor crede în El</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="c" data-points="4">
+                <div class="question-text">20. Care dintre următoarele afirmații au fost rostite de Domnul Isus? <span class="reference">(14:15,23)</span></div>
+                <div class="options">
+                    <label><input type="radio" name="mc20" value="a"> a. „Dacă Mă iubiți, veți păzi poruncile Mele."</label>
+                    <label><input type="radio" name="mc20" value="b"> b. „Dacă Mă iubește cineva, va păzi cuvântul Meu."</label>
+                    <label><input type="radio" name="mc20" value="c"> c. Ambele variante corecte</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION III: MATCHING -->
+        <div class="section" id="section3">
+            <h2>III. Asociere (2 puncte fiecare)</h2>
+            
+            <p><strong>Set 1:</strong> Asociați persoana cu afirmația corespunzătoare:</p>
+            <div class="matching-section">
+                <div class="matching-left">
+                    <h4>Persoane:</h4>
+                    <div class="matching-item">
+                        <select class="matching-select" name="match1" data-correct="E">
+                            <option value="">--</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                        </select>
+                        1. Toma <span class="reference">(14:5)</span>
+                    </div>
+                    <div class="matching-item">
+                        <select class="matching-select" name="match2" data-correct="C">
+                            <option value="">--</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                        </select>
+                        2. Filip <span class="reference">(14:8)</span>
+                    </div>
+                    <div class="matching-item">
+                        <select class="matching-select" name="match3" data-correct="A">
+                            <option value="">--</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                        </select>
+                        3. Petru <span class="reference">(13:6)</span>
+                    </div>
+                    <div class="matching-item">
+                        <select class="matching-select" name="match4" data-correct="D">
+                            <option value="">--</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                        </select>
+                        4. Iuda Iscarioteanul <span class="reference">(13:27)</span>
+                    </div>
+                    <div class="matching-item">
+                        <select class="matching-select" name="match5" data-correct="B">
+                            <option value="">--</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                        </select>
+                        5. Iuda (nu Iscarioteanul) <span class="reference">(14:22)</span>
+                    </div>
+                </div>
+                <div class="matching-right">
+                    <h4>Afirmații:</h4>
+                    <div class="matching-item">A. Doamne, Tu să-mi speli mie picioarele?</div>
+                    <div class="matching-item">B. Doamne, cum se face că Te vei arăta nouă și nu lumii?</div>
+                    <div class="matching-item">C. Doamne, arată-ne pe Tatăl, și ne este de ajuns.</div>
+                    <div class="matching-item">D. A intrat Satana</div>
+                    <div class="matching-item">E. Doamne, nu știm unde Te duci</div>
+                </div>
+            </div>
+
+            <br><br>
+            <p><strong>Set 2:</strong> Asociați termenul cu descrierea corespunzătoare:</p>
+            <div class="matching-section">
+                <div class="matching-left">
+                    <h4>Termeni:</h4>
+                    <div class="matching-item">
+                        <select class="matching-select" name="match6" data-correct="C">
+                            <option value="">--</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                        </select>
+                        1. Robul <span class="reference">(13:16)</span>
+                    </div>
+                    <div class="matching-item">
+                        <select class="matching-select" name="match7" data-correct="A">
+                            <option value="">--</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                        </select>
+                        2. Apostolul <span class="reference">(13:16)</span>
+                    </div>
+                    <div class="matching-item">
+                        <select class="matching-select" name="match8" data-correct="B">
+                            <option value="">--</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                        </select>
+                        3. Toma <span class="reference">(14:5)</span>
+                    </div>
+                    <div class="matching-item">
+                        <select class="matching-select" name="match9" data-correct="E">
+                            <option value="">--</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                        </select>
+                        4. Filip <span class="reference">(14:8)</span>
+                    </div>
+                    <div class="matching-item">
+                        <select class="matching-select" name="match10" data-correct="D">
+                            <option value="">--</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                        </select>
+                        5. Iuda <span class="reference">(14:22)</span>
+                    </div>
+                </div>
+                <div class="matching-right">
+                    <h4>Descrieri:</h4>
+                    <div class="matching-item">A. Nu este mai mare decât cel ce l-a trimis</div>
+                    <div class="matching-item">B. „Nu știm unde Te duci."</div>
+                    <div class="matching-item">C. Nu este mai mare decât domnul său</div>
+                    <div class="matching-item">D. „Doamne, cum se face că Te vei arăta nouă, și nu lumii?"</div>
+                    <div class="matching-item">E. „Arată-ne pe Tatăl și ne este de ajuns!"</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION IV: MULTIPLE ANSWER -->
+        <div class="section" id="section4">
+            <h2>IV. Variante multiple - alegeți toate răspunsurile corecte (5 puncte fiecare)</h2>
+
+            <div class="question" data-correct="a,b" data-points="5" data-type="multi">
+                <div class="question-text">1. Dar Mângâietorul, adică Duhul Sfânt, pe care-L va trimite Tatăl, în Numele Meu, vă va: <span class="reference">(14:26)</span></div>
+                <div class="options">
+                    <label><input type="checkbox" name="multi1" value="a"> a. învăța toate lucrurile</label>
+                    <label><input type="checkbox" name="multi1" value="b"> b. aduce aminte de tot ce v-am spus Eu</label>
+                    <label><input type="checkbox" name="multi1" value="c"> c. învăța poruncile Mele</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="a,b,c" data-points="5" data-type="multi">
+                <div class="question-text">2. Isus S-a sculat de la masă: <span class="reference">(13:4-5)</span></div>
+                <div class="options">
+                    <label><input type="checkbox" name="multi2" value="a"> a. S-a dezbrăcat de hainele Lui, a luat un ștergar, și S-a încins cu el</label>
+                    <label><input type="checkbox" name="multi2" value="b"> b. A turnat apă într-un lighean</label>
+                    <label><input type="checkbox" name="multi2" value="c"> c. A început să spele picioarele ucenicilor, și să le șteargă cu ștergarul cu care era încins</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="a,b,c" data-points="5" data-type="multi">
+                <div class="question-text">3. Isus a spus ucenicilor următoarele: <span class="reference">(14:1-2,18)</span></div>
+                <div class="options">
+                    <label><input type="checkbox" name="multi3" value="a"> a. Să nu vi se tulbure inima. Aveți credință în Dumnezeu, și aveți credință în Mine.</label>
+                    <label><input type="checkbox" name="multi3" value="b"> b. În casa Tatălui Meu sunt multe locașuri. Eu Mă duc să vă pregătesc un loc.</label>
+                    <label><input type="checkbox" name="multi3" value="c"> c. Nu vă voi lăsa orfani, Mă voi întoarce la voi.</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="a,b,c" data-points="5" data-type="multi">
+                <div class="question-text">4. După ce a ieșit Iuda, Isus a zis: <span class="reference">(13:31-34)</span></div>
+                <div class="options">
+                    <label><input type="checkbox" name="multi4" value="a"> a. Acum, Fiul omului a fost proslăvit, și Dumnezeu a fost proslăvit în El</label>
+                    <label><input type="checkbox" name="multi4" value="b"> b. Copilașilor, mai sunt puțin cu voi</label>
+                    <label><input type="checkbox" name="multi4" value="c"> c. Vă dau o poruncă nouă: Să vă iubiți unii pe alții; cum v-am iubit Eu …</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b,c" data-points="5" data-type="multi">
+                <div class="question-text">5. Care dintre următoarele afirmații au fost rostite de Domnul Isus la cină? <span class="reference">(13:31-32)</span></div>
+                <div class="options">
+                    <label><input type="checkbox" name="multi5" value="a"> a. „A venit ceasul să fie proslăvit Fiul omului."</label>
+                    <label><input type="checkbox" name="multi5" value="b"> b. „Acum, Fiul omului a fost proslăvit și Dumnezeu a fost proslăvit în El."</label>
+                    <label><input type="checkbox" name="multi5" value="c"> c. „Dumnezeu Îl va proslăvi în El însuși, și-L va proslăvi îndată."</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="b,c" data-points="5" data-type="multi">
+                <div class="question-text">6. De ce spune Domnul Isus că vine stăpânitorul lumii acesteia? <span class="reference">(14:30-31)</span></div>
+                <div class="options">
+                    <label><input type="checkbox" name="multi6" value="a"> a. Ca să-l cunoască lumea cine este și să se teamă</label>
+                    <label><input type="checkbox" name="multi6" value="b"> b. Ca să cunoască lumea că Isus face cum i-a poruncit Tatăl</label>
+                    <label><input type="checkbox" name="multi6" value="c"> c. Ca să cunoască lumea că El iubește pe Tatăl</label>
+                </div>
+            </div>
+
+            <div class="question" data-correct="a,c" data-points="5" data-type="multi">
+                <div class="question-text">7. Cum mai este numit Duhul Sfânt? <span class="reference">(14:16-17,26)</span></div>
+                <div class="options">
+                    <label><input type="checkbox" name="multi7" value="a"> a. Mângâietorul</label>
+                    <label><input type="checkbox" name="multi7" value="b"> b. Duhul Cel de pe urmă</label>
+                    <label><input type="checkbox" name="multi7" value="c"> c. Duhul adevărului</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button class="btn btn-check" onclick="checkAnswers()">✓ Verifică Răspunsurile</button>
+            <button class="btn btn-reset" onclick="resetTest()">↻ Resetează Testul</button>
+        </div>
+
+        <div class="results" id="results">
+            <h2>📊 Rezultate</h2>
+            <div class="score" id="scorePercent">0%</div>
+            <div class="score-details" id="scoreDetails"></div>
+            <div id="sectionScores"></div>
+        </div>
+    </div>
+
+    <script>
+        function checkAnswers() {
+            let totalPoints = 0;
+            let earnedPoints = 0;
+            let sectionResults = {
+                'I': { earned: 0, total: 0, name: 'Adevărat/Fals' },
+                'II': { earned: 0, total: 0, name: 'Alegere simplă' },
+                'III': { earned: 0, total: 0, name: 'Asociere' },
+                'IV': { earned: 0, total: 0, name: 'Variante multiple' }
+            };
+
+            // Check True/False questions
+            for (let i = 1; i <= 20; i++) {
+                const question = document.querySelector(`[name="tf${i}"]`).closest('.question');
+                const correct = question.dataset.correct;
+                const points = parseInt(question.dataset.points);
+                const selected = document.querySelector(`input[name="tf${i}"]:checked`);
+                
+                totalPoints += points;
+                sectionResults['I'].total += points;
+                
+                question.classList.remove('correct', 'incorrect');
+                const existingAnswer = question.querySelector('.correct-answer');
+                if (existingAnswer) existingAnswer.remove();
+                
+                if (selected && selected.value === correct) {
+                    earnedPoints += points;
+                    sectionResults['I'].earned += points;
+                    question.classList.add('correct');
+                } else {
+                    question.classList.add('incorrect');
+                    const answerDiv = document.createElement('div');
+                    answerDiv.className = 'correct-answer';
+                    answerDiv.textContent = `Răspuns corect: ${correct === 'A' ? 'Adevărat' : 'Fals'}`;
+                    question.appendChild(answerDiv);
+                }
+            }
+
+            // Check Multiple Choice questions
+            for (let i = 1; i <= 20; i++) {
+                const question = document.querySelector(`[name="mc${i}"]`).closest('.question');
+                const correct = question.dataset.correct;
+                const points = parseInt(question.dataset.points);
+                const selected = document.querySelector(`input[name="mc${i}"]:checked`);
+                
+                totalPoints += points;
+                sectionResults['II'].total += points;
+                
+                question.classList.remove('correct', 'incorrect');
+                const existingAnswer = question.querySelector('.correct-answer');
+                if (existingAnswer) existingAnswer.remove();
+                
+                if (selected && selected.value === correct) {
+                    earnedPoints += points;
+                    sectionResults['II'].earned += points;
+                    question.classList.add('correct');
+                } else {
+                    question.classList.add('incorrect');
+                    const answerDiv = document.createElement('div');
+                    answerDiv.className = 'correct-answer';
+                    answerDiv.textContent = `Răspuns corect: ${correct}`;
+                    question.appendChild(answerDiv);
+                }
+            }
+
+            // Check Matching questions
+            for (let i = 1; i <= 10; i++) {
+                const select = document.querySelector(`select[name="match${i}"]`);
+                const correct = select.dataset.correct;
+                const matchItem = select.closest('.matching-item');
+                const points = 2;
+                
+                totalPoints += points;
+                sectionResults['III'].total += points;
+                
+                matchItem.classList.remove('correct', 'incorrect');
+                
+                if (select.value === correct) {
+                    earnedPoints += points;
+                    sectionResults['III'].earned += points;
+                    matchItem.classList.add('correct');
+                } else {
+                    matchItem.classList.add('incorrect');
+                    select.style.borderColor = '#dc3545';
+                }
+            }
+
+            // Check Multiple Answer questions
+            for (let i = 1; i <= 7; i++) {
+                const question = document.querySelector(`[name="multi${i}"]`).closest('.question');
+                const correctAnswers = question.dataset.correct.split(',');
+                const points = parseInt(question.dataset.points);
+                const checkboxes = document.querySelectorAll(`input[name="multi${i}"]`);
+                const selectedValues = [];
+                
+                checkboxes.forEach(cb => {
+                    if (cb.checked) selectedValues.push(cb.value);
+                });
+                
+                totalPoints += points;
+                sectionResults['IV'].total += points;
+                
+                question.classList.remove('correct', 'incorrect');
+                const existingAnswer = question.querySelector('.correct-answer');
+                if (existingAnswer) existingAnswer.remove();
+                
+                const isCorrect = correctAnswers.length === selectedValues.length && 
+                    correctAnswers.every(ans => selectedValues.includes(ans));
+                
+                if (isCorrect) {
+                    earnedPoints += points;
+                    sectionResults['IV'].earned += points;
+                    question.classList.add('correct');
+                } else {
+                    question.classList.add('incorrect');
+                    const answerDiv = document.createElement('div');
+                    answerDiv.className = 'correct-answer';
+                    answerDiv.textContent = `Răspunsuri corecte: ${correctAnswers.join(', ')}`;
+                    question.appendChild(answerDiv);
+                }
+            }
+
+            // Display results
+            const percent = Math.round((earnedPoints / totalPoints) * 100);
+            document.getElementById('scorePercent').textContent = percent + '%';
+            document.getElementById('scoreDetails').textContent = `${earnedPoints} din ${totalPoints} puncte`;
+            
+            let sectionHTML = '<div style="margin-top: 20px;">';
+            for (const [key, data] of Object.entries(sectionResults)) {
+                sectionHTML += `<span class="section-score">${key}. ${data.name}: ${data.earned}/${data.total}</span>`;
+            }
+            sectionHTML += '</div>';
+            document.getElementById('sectionScores').innerHTML = sectionHTML;
+            
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetTest() {
+            // Clear all radio buttons
+            document.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.checked = false;
+            });
+            
+            // Clear all checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(input => {
+                input.checked = false;
+            });
+            
+            // Reset all selects
+            document.querySelectorAll('select').forEach(select => {
+                select.value = '';
+                select.style.borderColor = '#ddd';
+            });
+            
+            // Remove all styling
+            document.querySelectorAll('.question, .matching-item').forEach(el => {
+                el.classList.remove('correct', 'incorrect');
+            });
+            
+            // Remove correct answer displays
+            document.querySelectorAll('.correct-answer').forEach(el => {
+                el.remove();
+            });
+            
+            // Hide results
+            document.getElementById('results').style.display = 'none';
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
